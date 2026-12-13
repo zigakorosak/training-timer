@@ -1,4 +1,5 @@
 import "./style.css";
+import { programBusy, showProgramMode } from "./program/ui.js";
 
 // Each tap of the main button closes the running segment and starts the
 // next one, alternating exercise → rest → exercise … "Done" closes the last
@@ -175,8 +176,35 @@ document.addEventListener("visibilitychange", () => {
 });
 
 window.addEventListener("beforeunload", (e) => {
-  if (current || (segments.length && !downloaded)) e.preventDefault();
+  if (current || (segments.length && !downloaded) || programBusy()) e.preventDefault();
 });
+
+// Basic (one button) or Program mode (src/program/ui.js); remembered.
+const MODE_KEY = "workout-mode";
+const basicBusy = () => Boolean(current) || (segments.length > 0 && !downloaded);
+
+function setMode(mode) {
+  $("app").hidden = mode !== "basic";
+  showProgramMode(mode === "program");
+  $("mode-basic").setAttribute("aria-pressed", String(mode === "basic"));
+  $("mode-program").setAttribute("aria-pressed", String(mode === "program"));
+  try { localStorage.setItem(MODE_KEY, mode); } catch { /* not remembered */ }
+}
+
+for (const mode of ["basic", "program"]) {
+  $(`mode-${mode}`).addEventListener("click", () => {
+    if ($(`mode-${mode}`).getAttribute("aria-pressed") === "true") return;
+    if (mode === "program" ? basicBusy() : programBusy()) {
+      alert("Finish this workout (and download its times) before switching.");
+      return;
+    }
+    setMode(mode);
+  });
+}
+
+let savedMode = "basic";
+try { savedMode = localStorage.getItem(MODE_KEY) === "program" ? "program" : "basic"; } catch { /* default */ }
+setMode(savedMode);
 
 // Offline support (public/sw.js). Not in dev, where it would serve stale files.
 if (import.meta.env.PROD && "serviceWorker" in navigator) {

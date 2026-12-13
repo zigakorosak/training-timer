@@ -27,6 +27,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - uses: SamKirkland/FTP-Deploy-Action@v4.4.0
         with:

@@ -13,6 +13,10 @@
     <title>Workout Timer</title>
   </head>
   <body>
+    <nav class="modes" aria-label="Timer mode">
+      <button id="mode-basic" class="mode" aria-pressed="true">Basic</button>
+      <button id="mode-program" class="mode" aria-pressed="false">Program</button>
+    </nav>
     <main id="app">
       <p id="phase" class="phase">Ready</p>
       <p id="clock" class="clock">0:00.0</p>
@@ -26,6 +30,47 @@
           Split times <span id="count"></span><span id="view-label" class="view-label"></span>
         </button>
         <ol id="laps" class="laps"></ol>
+      </section>
+    </main>
+    <main id="program" hidden>
+      <section id="p-setup" class="p-setup">
+        <label class="upload done">
+          <span id="p-upload-label">Upload program (.md)</span>
+          <input id="p-file" type="file" accept=".md,.txt,.markdown,text/markdown,text/plain" />
+        </label>
+        <div id="p-loaded" hidden>
+          <h1 id="p-name" class="p-name"></h1>
+          <details id="p-problems" class="p-problems" hidden>
+            <summary></summary>
+            <ul></ul>
+          </details>
+          <label class="field">Session <select id="p-session"></select></label>
+          <label id="p-micro-field" class="field">Week <select id="p-micro"></select></label>
+          <ol id="p-preview" class="p-preview"></ol>
+          <button id="p-start" class="main">Start session</button>
+        </div>
+      </section>
+      <section id="p-run" class="p-run" hidden>
+        <p id="p-phase" class="phase"></p>
+        <p id="p-exercise" class="p-exercise"></p>
+        <p id="p-detail" class="p-detail"></p>
+        <p id="p-clock" class="clock">0:00</p>
+        <p class="total"><span class="sr-only">Total workout time </span><span id="p-total">0:00</span></p>
+        <button id="p-main" class="main"></button>
+        <div class="p-actions">
+          <button id="p-myo" class="done" hidden>Set done</button>
+          <button id="p-group" class="done" hidden>End group</button>
+        </div>
+        <p id="p-next" class="p-next"></p>
+        <p id="p-progress" class="p-progress"></p>
+        <button id="p-end" class="done">End workout</button>
+      </section>
+      <section id="p-finished" class="p-finished" hidden>
+        <p class="phase">Done</p>
+        <p id="p-final" class="clock"></p>
+        <p id="p-summary" class="p-detail"></p>
+        <button id="p-download" class="main">Download CSV</button>
+        <button id="p-again" class="done">Back to program</button>
       </section>
     </main>
     <script type="module" src="/src/main.js"></script>
