@@ -1,4 +1,7 @@
-# Workout Timer
+# Training Timer
+
+Live at [zigakorosak.com/workout/](https://www.zigakorosak.com/workout/)
+(the URL kept its old name, so installed copies and the deploy keep working).
 
 A one-button workout timer. **Start workout** starts timing exercise; each
 tap after that saves the time and switches between exercise and rest.

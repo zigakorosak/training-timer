@@ -1,7 +1,7 @@
 {
-  "name": "Workout Timer",
-  "short_name": "Workout",
-  "description": "One-button exercise and rest timer with CSV export.",
+  "name": "Training Timer",
+  "short_name": "Train Timer",
+  "description": "Exercise and rest timer: one button, or run a training-tracker program with its rests. CSV export.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
