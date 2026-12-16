@@ -31,7 +31,7 @@ through it set by set, with the rests the program prescribes:
   loads; deload weeks cut sets by the preamble's `deload` (default half),
   except `nodeload`.
 
-Loads are shown as written (`@80%`, `@bw+10`); working weights from logs
+Loads are shown as written (`@80%`, `@bw+10`; a per-set list `@70%,75%,80%` shows each set its own); working weights from logs
 aren't resolved. The program is kept in the browser, so it's uploaded once;
 after a session the next one in the rotation is picked. **Download CSV**
 lists every set and rest with its planned rest.

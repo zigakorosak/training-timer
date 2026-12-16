@@ -5,7 +5,7 @@
 //   node scripts/test-program.mjs
 import { readFileSync } from "node:fs";
 import { parseProgram } from "../src/program/parse.js";
-import { planSession, sessionList, microsOf } from "../src/program/plan.js";
+import { planSession, sessionList, microsOf, loadForSet } from "../src/program/plan.js";
 import { Runner } from "../src/program/runner.js";
 
 let failed = 0;
@@ -171,6 +171,34 @@ A. Squat @80% 3x5/4x3/+1 r2min
 `);
   const sets = [1, 2, 3].map((m) => planSession(w, 0, 0, m).blocks[0].lines[0]);
   check(sets[0].sets.length === 3 && sets[1].sets.length === 4 && sets[2].sets[0].reps === 4, "3x5/4x3/+1: 3x5, 4x3, 4x4");
+
+
+  // training-tracker 2026-12-14: inherited count with myo / rpe targets.
+  const xi = parseProgram(`### Day
+D. Dip 3x8 r30s
+D. Pushup xmyo12
+D. Row xrpe8 r90s
+`);
+  const xl = planSession(xi, 0, 0, 1).blocks[0].lines;
+  check(xi.problems.length === 0 && xl[1].sets.length === 3 && xl[1].sets[0].kind === "myo" && xl[2].sets.length === 3 && xl[2].sets[0].kind === "rpe",
+    `xmyo12, xrpe8 inherit 3 sets ${xi.problems.map((x) => x.message).join("; ")}`);
+
+  // One percentage per set, stepped per micro; mixed kg and % is a problem.
+  const pc = parseProgram(`## Block x2
+### Day
+A. Jerk @70%,75%,80%/+5% 3x2
+B. Snatch @65%sn,70%sn 2x1+2
+C. Press @40,42.5/+2.5 2x5
+`);
+  const pl = (m) => planSession(pc, 0, 0, m).blocks.map((b) => b.lines[0]);
+  check(pc.problems.length === 0 && [0, 1, 2].map((k) => loadForSet(pl(1)[0].load, k)).join() === "70%,75%,80%", "@70%,75%,80%: one per set");
+  check(pl(2)[0].load === "75%,80%,85%" && pl(2)[2].load === "42.5,45", "+5% / +2.5 step every value of the list");
+  check(loadForSet(pl(1)[1].load, 1) === "70%sn" && loadForSet("80%", 2) === "80%", "aliases kept; a single load is every set's");
+  check(parseProgram("### Day\nA. Jerk @70%,100 2x3\n").problems.some((x) => /all kg or all %/.test(x.message)), "@70%,100: all kg or all %");
+
+  // No rest after the last set of the workout.
+  const last = simulate(planSession(parseProgram("### Day\nA. Squat 2x5 r2min\n"), 0, 0, 1));
+  check(last.log.join("|") === "A Squat set 1/2|Rest 120s|A Squat set 2/2" || !last.log.at(-1).startsWith("Rest"), `no rest after the last set: ${last.log.join(" | ")}`);
 
   // Problems are reported, not thrown.
   const bad = parseProgram(`### Day

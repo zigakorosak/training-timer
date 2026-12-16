@@ -9,7 +9,7 @@
 // the rotation is picked.
 
 import { parseProgram } from "./parse.js";
-import { fmtSecs, microsOf, planSession, sessionList, targetText } from "./plan.js";
+import { fmtSecs, loadForSet, microsOf, planSession, sessionList, targetText } from "./plan.js";
 import { Runner } from "./runner.js";
 
 const STORE = "workout-program";
@@ -154,7 +154,7 @@ function describe(pos) {
   const line = runner.line(pos);
   const t = runner.target(pos);
   const set = line.open ? `Round ${pos.k + 1}` : `Set ${pos.k + 1} of ${line.sets.length}`;
-  return { line, set, what: [targetText(t), line.load ? `@${line.load}` : "", line.tempo ? `tempo ${line.tempo}` : ""].filter(Boolean).join(" · ") };
+  return { line, set, what: [targetText(t), line.load ? `@${loadForSet(line.load, pos.k)}` : "", line.tempo ? `tempo ${line.tempo}` : ""].filter(Boolean).join(" · ") };
 }
 
 function render() {

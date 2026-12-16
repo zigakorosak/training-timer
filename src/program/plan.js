@@ -100,14 +100,23 @@ function loadForMicro(load, micro) {
     const rel = /^([+-])(\d+(?:\.\d+)?)(%?)$/.exec(step);
     if (rel && cur != null) {
       const sign = rel[1] === "-" ? -1 : 1, v = Number(rel[2]);
-      const pct = /^(\d+(?:\.\d+)?)%(.*)$/.exec(cur);
-      const kg = /^\d+(?:\.\d+)?$/.test(cur);
-      if (pct) cur = `${+(Number(pct[1]) + sign * v).toFixed(2)}%${pct[2]}`;
-      else if (kg) cur = String(+(rel[3] ? Number(cur) * (1 + (sign * v) / 100) : Number(cur) + sign * v).toFixed(2));
+      // A list (`@100,105` or `@70%,75%`) steps every value.
+      cur = cur.split(",").map((one) => {
+        const pct = /^(\d+(?:\.\d+)?)%(.*)$/.exec(one);
+        if (pct) return `${+(Number(pct[1]) + sign * v).toFixed(2)}%${pct[2]}`;
+        if (/^\d+(?:\.\d+)?$/.test(one)) return String(+(rel[3] ? Number(one) * (1 + (sign * v) / 100) : Number(one) + sign * v).toFixed(2));
+        return one;
+      }).join(",");
     } else cur = step;
     if (i === Math.min(micro - 1, steps.length - 1)) break;
   }
   return cur;
+}
+
+/** The load for set k (0-based): one value of a per-set list, else the whole load. */
+export function loadForSet(load, k) {
+  const parts = load ? load.split(",") : [];
+  return parts.length > 1 ? parts[Math.min(k, parts.length - 1)] : load;
 }
 
 const fmtSecs = (s) => (s >= 60 && s % 60 === 0 ? `${s / 60} min` : s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} min` : `${s} s`);

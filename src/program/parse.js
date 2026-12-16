@@ -11,7 +11,7 @@
 
 const NUM = String.raw`\d+(?:\.\d+)?`;
 const setStart = /^(\d+|\?)x./;
-const inheritedSetStart = /^x(\d|\?$)/;
+const inheritedSetStart = /^x(\d|\?$|myo\d|rpe\d)/;
 const modifierStart = /^(r|t|tm|j|e|cap)\d/;
 const longForms = new Set(["rest", "tempo", "jump", "every"]);
 // `x/x/x/d`: one letter per micro, `d` = deload.
@@ -67,6 +67,10 @@ function readTokens(words, place, line, err) {
       if (place === "heading") { err(line, `load not allowed here: ${word}`); continue; }
       once("load", run.load != null);
       run.load = word.slice(1);
+      // One load per set is all kg or all % (`@70%,75%,80%`, `@65%sn,70%sn`).
+      const parts = run.load.split(",");
+      if (parts.length > 1 && !run.load.includes("/") && parts.some((v) => v.includes("%")) && !parts.every((v) => /^\d+(?:\.\d+)?%[a-z][\w-]*$|^\d+(?:\.\d+)?%$/i.test(v)))
+        err(line, `bad load: ${word} (one load per set: all kg or all %)`);
     } else if (place === "heading" && /^x\d+$/.test(w)) {
       run.micros = Number(w.slice(1));
     } else if (place === "heading" && microPattern.test(w)) {
